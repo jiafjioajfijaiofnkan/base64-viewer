@@ -30,6 +30,7 @@ root-layout
 <script setup lang="ts">
 import { Codemirror } from "vue-codemirror";
 import { EditorView } from "codemirror";
+import { useMagicKeys } from "@vueuse/core";
 
 useSeoMeta({
   title: "Encode Image to Base64",
@@ -46,6 +47,40 @@ const btnDisabled = computed(() => url.value === "");
 function download() {
   useDownload(new Blob([url.value]), "base64encoded.txt");
 }
+
+async function pasteImageFromClipboard() {
+  try {
+    const clipboardItems = await navigator.clipboard.read();
+
+    for (const item of clipboardItems) {
+      for (const type of item.types) {
+        if (type.startsWith("image/")) {
+          const blob = await item.getType(type);
+          const reader = new FileReader();
+
+          reader.onloadend = () => {
+            url.value = reader.result as string;
+          };
+
+          reader.readAsDataURL(blob);
+          return;
+        }
+      }
+    }
+
+    console.log("No image found in clipboard");
+  } catch (err) {
+    console.error("Failed to read from clipboard:", err);
+  }
+}
+
+const { ctrl_v } = useMagicKeys();
+
+watch(ctrl_v, (value) => {
+  if (value) {
+    pasteImageFromClipboard();
+  }
+});
 
 const inputStyle = useInputStyle();
 </script>

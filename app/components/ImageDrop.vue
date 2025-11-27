@@ -61,7 +61,7 @@ async function onFileChange(event: Event) {
 const placeholderText = computed(() => {
   return isOverDropZone.value
     ? "Drop the image"
-    : "Drag an image here to encode or click here to load a file";
+    : "Drag an image here, click to load a file, or press Ctrl+V to paste";
 });
 </script>
 
